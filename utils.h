@@ -287,11 +287,11 @@ std::vector<std::string> generatePatterns(const std::string& input, char delimit
 
 //--------------------------------------------------------------------------------------------------------------------
 inline
-std::string generateChromeUserDataFolderForProjectImpl( const std::string &folderRole // profile, cache etc
-                                                      , std::string projectPath
-                                                      , std::string browserName=std::string()
-                                                      , const std::string &projectSubfolder=std::string() // if empty use temp folder
-                                                      )
+std::string generateChromeUserDataDirForProjectImpl( const std::string &folderRole // profile, cache etc
+                                                   , std::string projectPath
+                                                   , std::string browserName=std::string()
+                                                   , const std::string &projectSubfolder=std::string() // if empty use temp folder
+                                                   )
 {
     projectPath = umba::filename::makeCanonical(projectPath);
 
@@ -313,25 +313,40 @@ std::string generateChromeUserDataFolderForProjectImpl( const std::string &folde
 
 //--------------------------------------------------------------------------------------------------------------------
 inline
-std::string generateChromeUserProfileFolderForProject( const std::string &projectPath
-                                                     , std::string browserName=std::string()
-                                                     , const std::string &projectSubfolder=std::string() // if empty use temp folder
-                                                     )
+std::string generateChromeUserProfileDirForProject( const std::string &projectPath
+                                                  , std::string browserName=std::string()
+                                                  , const std::string &projectSubfolder=std::string() // if empty use temp folder
+                                                  )
 {
-    return generateChromeUserDataFolderForProjectImpl("profile", projectPath, browserName, projectSubfolder);
+    return generateChromeUserDataDirForProjectImpl("profile", projectPath, browserName, projectSubfolder);
 }
 
 //--------------------------------------------------------------------------------------------------------------------
 inline
-std::string generateChromeUserCacheFolderForProject( const std::string &projectPath
-                                                   , std::string browserName=std::string()
-                                                   , const std::string &projectSubfolder=std::string() // if empty use temp folder
-                                                   )
+std::string generateChromeUserCacheDirForProject( const std::string &projectPath
+                                                , std::string browserName=std::string()
+                                                , const std::string &projectSubfolder=std::string() // if empty use temp folder
+                                                )
 {
-    return generateChromeUserDataFolderForProjectImpl("cache", projectPath, browserName, projectSubfolder);
+    return generateChromeUserDataDirForProjectImpl("cache", projectPath, browserName, projectSubfolder);
 }
 
 //--------------------------------------------------------------------------------------------------------------------
+
+
+
+//--------------------------------------------------------------------------------------------------------------------
+inline
+BrowserDirs generateChromeDirsForProject( const std::string &projectPath
+                                        , std::string browserName=std::string()
+                                        , const std::string &projectSubfolder=std::string() // if empty use temp folder
+                                        )
+{
+    return BrowserDirs{ generateChromeUserProfileDirForProject(projectPath, browserName, projectSubfolder)
+                      , generateChromeUserCacheDirForProject(projectPath, browserName, projectSubfolder)
+                      };
+}
+
 
 
 
@@ -424,8 +439,8 @@ std::vector<std::string> generateArgsForSpawnChrome( const std::string &projectP
     if (browserName.empty())
         browserName = "chrome";
 
-    return generateArgsForSpawnChromeExactDirs( generateChromeUserProfileFolderForProject(projectPath, browserName, projectSubfolder )
-                                              , generateChromeUserCacheFolderForProject(projectPath, browserName, projectSubfolder )
+    return generateArgsForSpawnChromeExactDirs( generateChromeUserProfileDirForProject(projectPath, browserName, projectSubfolder )
+                                              , generateChromeUserCacheDirForProject(projectPath, browserName, projectSubfolder )
                                               , port
                                               );
 }
@@ -483,6 +498,11 @@ std::string ixHttpErrorCodeToString(ix::HttpErrorCode c)
 }
 
 //--------------------------------------------------------------------------------------------------------------------
+
+
+
+//--------------------------------------------------------------------------------------------------------------------
+
 // enum class WebSocketMessageType
 // {
 //     Message  = 0,
